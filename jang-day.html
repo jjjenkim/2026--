@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>전국 장서는 날 — 5일장 정보</title>
+    <meta name="description" content="전국 5일장이 서는 날짜(1·6일 / 2·7일 / 3·8일 / 4·9일 / 5·10일)와 장터별 특산물을 한눈에" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@latest/dist/web/variable/pretendardvariable.css" />
+    <style>
+      :root {
+        --bg: #f6f7f4;
+        --surface: #ffffff;
+        --ink-1: #1b2418;
+        --ink-2: #4a5646;
+        --ink-3: #7c8878;
+        --line: #e2e6dd;
+        --accent: #2f7d32;
+        --accent-soft: #e8f3e6;
+        --today: #d94f2b;
+        --radius: 14px;
+        --shadow: 0 1px 2px rgba(27, 36, 24, 0.06), 0 8px 24px rgba(27, 36, 24, 0.06);
+        --d16: #2f7d32;
+        --d27: #1f6f8b;
+        --d38: #8a5a1f;
+        --d49: #6b3fa0;
+        --d510: #b23a5b;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14171a;
+          --surface: #1c2024;
+          --ink-1: #eef1ec;
+          --ink-2: #b3bdb0;
+          --ink-3: #8a948a;
+          --line: #2c3238;
+          --accent: #7cc47f;
+          --accent-soft: #22301f;
+          --today: #ff8a65;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+          --d16: #7cc47f;
+          --d27: #6fc0d8;
+          --d38: #d8a765;
+          --d49: #b596e0;
+          --d510: #ef8fa6;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--ink-1);
+        font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+          'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+        line-height: 1.55;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      .wrap {
+        max-width: 68rem;
+        margin: 0 auto;
+        padding: 0 1rem 4rem;
+      }
+
+      /* ── 헤더 ─────────────────────────────── */
+      header.top {
+        padding: 2.5rem 0 1.25rem;
+      }
+
+      header.top h1 {
+        margin: 0;
+        font-size: clamp(1.6rem, 5vw, 2.4rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      header.top p.sub {
+        margin: 0.5rem 0 0;
+        color: var(--ink-2);
+        font-size: 0.95rem;
+      }
+
+      .today-card {
+        margin-top: 1.25rem;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 1rem 1.15rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.4rem 0.75rem;
+      }
+
+      .today-card .date {
+        font-weight: 700;
+        font-size: 1.05rem;
+      }
+
+      .today-card .badge {
+        background: var(--today);
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.85rem;
+        border-radius: 999px;
+        padding: 0.15rem 0.65rem;
+      }
+
+      .today-card .count {
+        color: var(--ink-2);
+        font-size: 0.9rem;
+      }
+
+      /* ── 컨트롤 ───────────────────────────── */
+      .controls {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(8px);
+        padding: 0.75rem 0;
+        margin-top: 1.25rem;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+
+      .tab {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink-2);
+        font: inherit;
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 0.4rem 0.85rem;
+        border-radius: 999px;
+        cursor: pointer;
+        position: relative;
+      }
+
+      .tab[aria-pressed='true'] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      .tab .dot {
+        display: inline-block;
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: 50%;
+        background: var(--today);
+        margin-left: 0.35rem;
+        vertical-align: 0.1rem;
+      }
+
+      .filter-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.6rem;
+      }
+
+      input[type='search'],
+      select {
+        font: inherit;
+        font-size: 0.92rem;
+        color: var(--ink-1);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0.45rem 0.7rem;
+      }
+
+      input[type='search'] {
+        flex: 1 1 14rem;
+        min-width: 0;
+      }
+
+      input[type='search']:focus,
+      select:focus,
+      .tab:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      /* ── 장날 섹션 ────────────────────────── */
+      .day-block {
+        margin-top: 2rem;
+      }
+
+      .day-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 2px solid var(--dc, var(--accent));
+      }
+
+      .day-head h2 {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--dc, var(--accent));
+        letter-spacing: -0.01em;
+      }
+
+      .day-head .next {
+        font-size: 0.85rem;
+        color: var(--ink-2);
+      }
+
+      .day-head .n {
+        font-size: 0.82rem;
+        color: var(--ink-3);
+        margin-left: auto;
+      }
+
+      .day-head.is-today h2::after {
+        content: '오늘';
+        background: var(--today);
+        color: #fff;
+        font-size: 0.7rem;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 0.1rem 0.5rem;
+        margin-left: 0.5rem;
+        vertical-align: 0.15rem;
+      }
+
+      .prov {
+        margin-top: 1.1rem;
+      }
+
+      .prov h3 {
+        margin: 0 0 0.5rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--ink-2);
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+        gap: 0.6rem;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--dc, var(--accent));
+        border-radius: 10px;
+        padding: 0.65rem 0.8rem;
+        box-shadow: var(--shadow);
+      }
+
+      .card .name {
+        font-weight: 700;
+        font-size: 1.02rem;
+      }
+
+      .card .items {
+        margin-top: 0.3rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+      }
+
+      .card .items span {
+        background: var(--accent-soft);
+        color: var(--ink-2);
+        font-size: 0.78rem;
+        border-radius: 6px;
+        padding: 0.08rem 0.4rem;
+      }
+
+      mark {
+        background: #ffe680;
+        color: inherit;
+        border-radius: 3px;
+        padding: 0 0.1rem;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        mark {
+          background: #6b5b1f;
+          color: #fff;
+        }
+      }
+
+      .empty {
+        margin-top: 3rem;
+        text-align: center;
+        color: var(--ink-3);
+      }
+
+      footer.bottom {
+        margin-top: 3rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--line);
+        color: var(--ink-3);
+        font-size: 0.85rem;
+      }
+
+      footer.bottom a {
+        color: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <h1>전국 장서는 날</h1>
+        <p class="sub">자연과 문화 그리고 산사를 찾으며 — 전국 5일장 장날과 장터별 특산물</p>
+        <div class="today-card">
+          <span class="date" id="todayDate"></span>
+          <span class="badge" id="todayBadge"></span>
+          <span class="count" id="todayCount"></span>
+        </div>
+      </header>
+
+      <div class="controls">
+        <div class="tabs" id="tabs"></div>
+        <div class="filter-row">
+          <input type="search" id="q" placeholder="장터 이름 · 특산물 검색 (예: 인삼, 모란)" />
+          <select id="prov"><option value="">전체 지역</option></select>
+        </div>
+      </div>
+
+      <main id="list"></main>
+
+      <footer class="bottom">
+        <p>
+          자료 출처: <a href="http://www.buljahome.com/sachal/jang_day.htm" rel="noreferrer">buljahome.com</a>
+          — [장서는 날] 2001년 자료를 그대로 옮긴 것입니다. 장날·특산물은 이후 바뀌었을 수 있으니 방문 전 확인하세요.
+        </p>
+        <p>장날은 날짜 끝자리 기준입니다. 예) 3·8일 장 → 매월 3, 8, 13, 18, 23, 28일.</p>
+      </footer>
+    </div>
+
+    <script>
+      // 원본 표: 장서는 날짜(끝자리) → 도 → [장소, 참고: 특산물]
+      const DATA = [
+        {
+          key: '1·6',
+          digits: [1, 6],
+          color: 'var(--d16)',
+          provinces: [
+            ['경기도', [['가남', '고추. 쌀.'], ['설악', '곡물. 채소.'], ['안중', '마늘. 고추.']]],
+            ['강원도', [['거진', '돌김. 미역.'], ['미탄', '곡물. 산채.'], ['서화', '산채. 해조.'], ['여랑', '삼베. 고추. 마늘.'], ['주문진', '감자. 과즙.'], ['주천', '고추. 산채.'], ['창촌', '약초. 산채.'], ['횡성', '황율. 더덕. 참나물.']]],
+            ['충청북도', [['단양', '마늘. 고추. 산채.'], ['수안보', '밤. 더덕. 대추.'], ['양산', '마늘. 고추. 곡물.'], ['청천', '고추. 산채. 잡곡.']]],
+            ['충청남도', [['공주', '밤. 인삼. 쌀.'], ['성환', '포도. 배.'], ['한산', '모시. 곡물.'], ['홍성', '고추. 마늘. 새우젓.']]],
+            ['경상북도', [['성산', '참외. 수박. 곡물.'], ['왜관', '참외. 수박. 포도.'], ['함창', '고추. 명주.']]],
+            ['경상남도', [['마천', '꿀. 농수산물.'], ['신평', '약초. 곡물.']]],
+            ['전라북도', [['고부', '건어물. 곡물.'], ['무주', '호두. 고추. 마늘. 약초.'], ['순창', '고추. 밤. 꿀. 자수.'], ['여산', '마늘. 양파. 고추. 영지.'], ['운봉', '마늘. 고냉지채소.'], ['운주', '감. 밤.']]],
+            ['전라남도', [['광양', '작설차. 밤. 오이.'], ['성전', '참외. 채소. 곡물.'], ['영광', '농·축산물.'], ['해남', '젓갈. 낙지. 옥석공예.'], ['회진', '곡물. 마늘. 어물.']]],
+            ['제주도', [['대정', '토마토. 양파. 마늘.'], ['성산', '당근. 고사리. 유채.'], ['하귀', '해산물. 곡물. 청과.']]],
+          ],
+        },
+        {
+          key: '2·7',
+          digits: [2, 7],
+          color: 'var(--d27)',
+          provinces: [
+            ['경기도', [['강화', '인삼. 화문석.'], ['김포', '인삼. 쌀. 채소.'], ['안성', '유기. 포도. 꽃신.'], ['연천', '농산물. 율무.'], ['용두', '참외. 수박.'], ['이천', '도자기. 복숭아. 쌀.'], ['장현', '고추. 채소.'], ['장호원', '고추. 과일. 곡물.']]],
+            ['강원도', [['강릉', '곶감. 방게젓.'], ['봉평', '약초. 산채.'], ['삼척', '마늘. 두릅. 수산물.'], ['상남', '산채. 해물.']]],
+            ['충청북도', [['연풍', '고추. 마늘. 산채.'], ['제천', '메주. 땅콩.'], ['황간', '호두. 감. 고추. 마늘.']]],
+            ['충청남도', [['금산', '인삼. 마늘. 고추.'], ['삽교', '땅콩. 딸기.'], ['서산', '어리굴젓. 마늘. 생강.'], ['서천', '모시. 곡물. 마늘.'], ['웅천', '마늘. 고추.'], ['청양', '표고. 구기자.']]],
+            ['경상북도', [['상주', '감. 곶감. 고치.'], ['선산', '땅콩. 약주. 곡물.'], ['예천', '고추. 참깨. 갓. 옹기.'], ['울진', '미나리. 미역. 버섯.'], ['의성', '산수유. 감. 고추. 마늘.'], ['지품', '약초. 잡곡.'], ['평해', '은단. 곡물.'], ['흥해', '해산물. 딸기. 잡곡.']]],
+            ['경상남도', [['덕산', '농·축산물.'], ['마수원', '감자. 고추.'], ['성산', '산채.'], ['안의', '농·수산물.'], ['양보', '밤. 감.'], ['창녕', '양파. 전통.'], ['합천', '돗자리. 왕골. 도자기. 한과.']]],
+            ['전라북도', [['금마', '고추. 고구마. 참깨.'], ['김제', '생선. 감. 쌀.'], ['설천', '고추. 산채.']]],
+            ['전라남도', [['구림', '수박. 참깨. 마늘.'], ['담양', '죽세공. 산채. 엿.'], ['보성', '설록차. 용문석. 한지.'], ['장흥', '해산물. 모시. 감. 표고.'], ['진도', '구기자. 미역. 꽃게. 김.'], ['함평', '양파. 고추. 참깨.']]],
+            ['제주도', [['안덕', '토마토. 양파. 마늘.'], ['표선', '고사리. 곡물.']]],
+          ],
+        },
+        {
+          key: '3·8',
+          digits: [3, 8],
+          color: 'var(--d38)',
+          provinces: [
+            ['경기도', [['마석', '곡물. 채소.'], ['양평', '마늘. 고추. 산채.'], ['이동', '산채. 채소.'], ['통진', '채소.']]],
+            ['강원도', [['신남', '산채. 해물.'], ['진부', '약초. 버섯.'], ['화천', '더덕. 취나물.']]],
+            ['충청북도', [['괴산', '늘. 고추. 송어. 인삼.'], ['만승', '고추. 참외.'], ['심천', '고추. 곡물.'], ['영춘', '약초. 고추.'], ['주덕', '참깨. 고추. 마늘.']]],
+            ['충청남도', [['대천', '마늘. 고추.'], ['천안', '호두. 참외.']]],
+            ['경상북도', [['감포', '단감. 해산물.'], ['강구', '대게. 완두콩.'], ['구룡포', '해산물.'], ['대덕', '호두.'], ['문경', '도자기. 송이. 한지.'], ['수비', '고추.'], ['자인', '포도. 복숭아.'], ['풍기', '인삼. 사과.']]],
+            ['경상남도', [['고성', '멸치젓. 법변.'], ['고현', '표고버섯.'], ['남해', '유자. 조개. 멸치. 마늘.'], ['당항', '마늘. 곡물.'], ['밀양', '도자기.'], ['양산', '미역. 작설차. 양송이.']]],
+            ['전라북도', [['고창', '작설차. 대추. 마늘.'], ['인월', '꿀. 고랭지채소.'], ['장계', '고추. 곡물.']]],
+            ['전라남도', [['곡성', '삼베. 농산물.'], ['구례', '작설차. 고추. 오이.'], ['도양', '미역. 해태. 굴젓.'], ['화순', '목단. 옹기. 수박. 토마토.']]],
+            ['제주도', [['남원', '밀감. 해초.'], ['애월', '청과류.'], ['조천', '곡물. 청과류.']]],
+          ],
+        },
+        {
+          key: '4·9',
+          digits: [4, 9],
+          color: 'var(--d49)',
+          provinces: [
+            ['경기도', [['모란', '의류. 신발. 잡곡.'], ['운천', '더덕. 산채.']]],
+            ['강원도', [['대화', '약초. 고추. 마늘.'], ['신림', '배추. 고추. 마늘.'], ['양양', '표고. 꿀. 농·수산물.']]],
+            ['충청북도', [['미원', '고추.'], ['영동', '감. 호두. 콩. 사과.'], ['음성', '고추. 참외. 밤. 복숭아.']]],
+            ['충청남도', [['광천', '도자기. 김. 새우젓.'], ['추부', '인삼. 마늘. 약초.']]],
+            ['경상북도', [['가은', '약초. 도라지.'], ['고령', '벼루. 감. 딸기. 참외.'], ['성주', '화훼. 칡. 참외. 수박.'], ['안강', '약초. 곡물. 토마토.'], ['영덕', '옹기. 한지. 복숭아.'], ['영양', '꿀. 고추.'], ['예안', '고추. 마늘.'], ['청도', '복숭아. 감. 사과. 고추.'], ['청송', '사과. 고추. 산채. 약초.'], ['춘양', '목재. 인삼. 송이.'], ['화북', '고추. 산채. 버섯.']]],
+            ['경상남도', [['거창', '사과. 덩굴차.'], ['남지', '땅콩.'], ['물금', '곡물. 채소. 과일.'], ['부곡', '땅콩.'], ['북천', '감. 밤.'], ['산청', '곶감. 작설차. 꿀. 산채.'], ['석계', '곡물. 과일.'], ['초계', '곡물.'], ['하동', '작설차. 인삼. 배.'], ['함양', '농악기. 명주. 산채.']]],
+            ['전라북도', [['고산', '곶감. 대추. 마늘.'], ['남원', '부채. 약초. 꿀. 한지.'], ['부안', '모시. 백합. 김. 생선.'], ['쌍치', '고사리. 도라지. 더덕.'], ['해리', '고추. 마늘.'], ['흥덕', '양파. 곡물. 잡곡.']]],
+            ['전라남도', [['무안', '농산물. 양파.'], ['벌교', '농수산물.'], ['이양', '무. 배추.']]],
+            ['제주도', [['서귀포', '청과. 해산물. 곡물.'], ['한림', '청과. 곡물. 해산물.']]],
+          ],
+        },
+        {
+          key: '5·10',
+          digits: [5, 0],
+          color: 'var(--d510)',
+          provinces: [
+            ['경기도', [['김량', '백자. 옹기. 쌀. 용삼.'], ['용문', '약초. 채소.'], ['죽산', '고추. 잡곡.'], ['평택', '채소. 과일. 곡물.'], ['포천', '영지버섯.']]],
+            ['강원도', [['대진', '미역.'], ['임계', '고추. 마늘.'], ['평창', '감자. 밤. 옥수수.']]],
+            ['충청북도', [['무근', '참깨. 고추. 콩.'], ['보은', '대추. 고추. 꿀. 산채.'], ['옥천', '감자. 콩. 포도. 칡.'], ['진천', '벼루. 참깨. 쌀. 산채. 포도.'], ['충주', '사과. 참깨. 고추. 무.']]],
+            ['충청남도', [['당진', '마늘. 오이. 밤.'], ['부여', '인삼. 수박. 토기.'], ['안면', '김. 생선.'], ['예산', '사과.'], ['조치원', '고추. 참외. 복숭아.'], ['해미', '오이. 채소.']]],
+            ['경상북도', [['건천', '양송이. 산채.'], ['경산', '청과. 대추. 곡물.'], ['길안', '고추.'], ['물야', '사과. 인삼.'], ['신평', '마늘.'], ['영주', '인삼. 사과. 약초.'], ['영천', '광주리. 양파.'], ['오천', '영지버섯.']]],
+            ['경상남도', [['구기', '감.'], ['군복', '고추. 수박.'], ['노량', '해산물.'], ['대산', '채소. 곡물.'], ['봉계', '마늘. 고추.'], ['삼량진', '딸기.'], ['생초', '농·축산물.'], ['송백', '산채나물.']]],
+            ['전라북도', [['봉동', '생강. 채소.'], ['장수', '오미자. 약초. 버섯.'], ['태인', '건어물. 육류. 철물.'], ['황등', '고추. 땅콩.']]],
+            ['전라남도', [['능주', '참외. 복숭아.'], ['법성', '굴비. 굴. 김.'], ['영암', '참빗. 참깨.'], ['완도', '전복. 해삼. 김. 미역.'], ['창평', '쌀엿.'], ['토지', '고추. 참깨. 과일.'], ['학교', '고추. 참깨. 곡물.'], ['화원', '곡물. 해산물.']]],
+            ['제주도', [['세화', '청과. 곡물. 해산물.']]],
+          ],
+        },
+      ];
+
+      const PROVINCE_ORDER = ['경기도', '강원도', '충청북도', '충청남도', '경상북도', '경상남도', '전라북도', '전라남도', '제주도'];
+
+      const today = new Date();
+      const todayDigit = today.getDate() % 10;
+      const todayGroup = DATA.find((g) => g.digits.includes(todayDigit));
+
+      const state = { day: 'today', q: '', prov: '' };
+
+      const el = {
+        tabs: document.getElementById('tabs'),
+        q: document.getElementById('q'),
+        prov: document.getElementById('prov'),
+        list: document.getElementById('list'),
+      };
+
+      /* ── 오늘 안내 ── */
+      const todayCount = todayGroup
+        ? todayGroup.provinces.reduce((n, [, m]) => n + m.length, 0)
+        : 0;
+      document.getElementById('todayDate').textContent =
+        `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일 (${'일월화수목금토'[today.getDay()]})`;
+      document.getElementById('todayBadge').textContent = todayGroup
+        ? `${todayGroup.key}일 장날`
+        : '오늘은 장이 서지 않습니다';
+      document.getElementById('todayCount').textContent = todayGroup
+        ? `전국 ${todayCount}곳에서 장이 섭니다`
+        : '(31일은 어느 장도 서지 않습니다)';
+
+      /* ── 다음 장날 3회 ── */
+      function nextDates(digits, count = 3) {
+        const out = [];
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        for (let i = 0; out.length < count && i < 400; i++) {
+          const t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i);
+          if (digits.includes(t.getDate() % 10)) {
+            out.push(`${t.getMonth() + 1}/${t.getDate()}${i === 0 ? ' (오늘)' : ''}`);
+          }
+        }
+        return out;
+      }
+
+      /* ── 탭 · 지역 셀렉트 ── */
+      const TABS = [
+        ['today', '오늘 장날'],
+        ['', '전체'],
+        ...DATA.map((g) => [g.key, `${g.key}일`]),
+      ];
+      el.tabs.innerHTML = TABS.map(
+        ([v, label]) =>
+          `<button class="tab" type="button" data-day="${v}" aria-pressed="${v === state.day}">${label}${
+            todayGroup && v === todayGroup.key ? '<span class="dot" title="오늘"></span>' : ''
+          }</button>`
+      ).join('');
+      el.tabs.addEventListener('click', (e) => {
+        const b = e.target.closest('.tab');
+        if (!b) return;
+        state.day = b.dataset.day;
+        [...el.tabs.children].forEach((t) => t.setAttribute('aria-pressed', String(t === b)));
+        render();
+      });
+
+      el.prov.innerHTML =
+        '<option value="">전체 지역</option>' +
+        PROVINCE_ORDER.map((p) => `<option value="${p}">${p}</option>`).join('');
+      el.prov.addEventListener('change', () => {
+        state.prov = el.prov.value;
+        render();
+      });
+      el.q.addEventListener('input', () => {
+        state.q = el.q.value.trim();
+        render();
+      });
+
+      /* ── 렌더 ── */
+      const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+      function hl(text, q) {
+        const safe = esc(text);
+        if (!q) return safe;
+        return safe.replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), (m) => `<mark>${m}</mark>`);
+      }
+
+      function render() {
+        const q = state.q;
+        const wantDay = state.day === 'today' ? (todayGroup ? todayGroup.key : '__none__') : state.day;
+        let html = '';
+        let total = 0;
+
+        DATA.forEach((g) => {
+          if (wantDay && g.key !== wantDay) return;
+
+          const provs = g.provinces
+            .filter(([p]) => !state.prov || p === state.prov)
+            .map(([p, markets]) => [
+              p,
+              markets.filter(
+                ([name, items]) => !q || name.includes(q) || items.includes(q) || p.includes(q)
+              ),
+            ])
+            .filter(([, markets]) => markets.length);
+
+          if (!provs.length) return;
+          const n = provs.reduce((acc, [, m]) => acc + m.length, 0);
+          total += n;
+          const isToday = todayGroup && todayGroup.key === g.key;
+
+          html += `<section class="day-block" style="--dc:${g.color}">
+            <div class="day-head${isToday ? ' is-today' : ''}">
+              <h2>${g.key}일 장</h2>
+              <span class="next">다음 장날 ${nextDates(g.digits).join(' · ')}</span>
+              <span class="n">${n}곳</span>
+            </div>`;
+
+          provs
+            .sort((a, b) => PROVINCE_ORDER.indexOf(a[0]) - PROVINCE_ORDER.indexOf(b[0]))
+            .forEach(([p, markets]) => {
+              html += `<div class="prov"><h3>${p} <span style="color:var(--ink-3);font-weight:500">${markets.length}</span></h3><div class="cards">`;
+              markets.forEach(([name, items]) => {
+                const tags = items
+                  .split('.')
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+                  .map((s) => `<span>${hl(s, q)}</span>`)
+                  .join('');
+                html += `<article class="card"><div class="name">${hl(name, q)}</div><div class="items">${tags}</div></article>`;
+              });
+              html += '</div></div>';
+            });
+
+          html += '</section>';
+        });
+
+        el.list.innerHTML =
+          html ||
+          `<p class="empty">${
+            state.day === 'today' && !todayGroup
+              ? '오늘(31일)은 장이 서지 않습니다. 다른 장날을 선택해 보세요.'
+              : '조건에 맞는 장터가 없습니다.'
+          }</p>`;
+      }
+
+      render();
+    </script>
+  </body>
+</html>
